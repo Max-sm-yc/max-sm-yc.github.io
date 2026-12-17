@@ -62,283 +62,306 @@
       <section id="work" aria-labelledby="work-title">
         <div class="section-head">
           <h2 id="work-title">Selected work</h2>
+          <div class="views" hidden>
+            <button id="motion" aria-label="Pause orbits" title="Pause orbits">Ⅱ</button>
+            <button id="orbits" aria-pressed="true">Orbits</button>
+            <button id="list" aria-pressed="false">List</button>
+          </div>
+        </div>
+        <div id="space" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <div class="world systems">Systems</div>
+          <div class="world ai">AI</div>
+          <div class="world business">Business</div>
+        </div>
+        <dialog aria-labelledby="project-title">
+          <button class="close" aria-label="Close project">×</button>
+          <p class="overline"></p>
+          <h2 id="project-title"></h2>
+          <div class="content"></div>
+        </dialog>
+        <div id="catalog">
           <div class="filters" role="group" aria-label="Filter work" hidden>
             <button aria-pressed="true">All</button>
             <button aria-pressed="false">Systems</button>
             <button aria-pressed="false">AI</button>
             <button aria-pressed="false">Business</button>
           </div>
+          <details data-category="Systems AI">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2 1 8l11 6 11-6zM1 12l11 6 11-6M1 16l11 6 11-6" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Embedding Gemma 2</strong>Faster attention mask construction in llama.cpp.</span
+              >
+              <span class="stat">Up to 38.71% lower latency</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Profiled Embedding Gemma 2 workloads through an autonomous research loop and identified
+                CPU attention-mask construction as a disproportionate cost. For eligible contiguous
+                sequence layouts, computed each query row's allowed key interval directly instead of
+                checking every query/key pair, then filled the interval in bulk. An eligibility-gated
+                fallback preserves the general mask path for unsupported layouts.
+              </p>
+              <div class="detail-metrics">
+                <div class="metric">
+                  <strong>−38.71%</strong
+                  ><span>Largest measured end-to-end latency reduction (L4096/B1)</span>
+                </div>
+                <div class="metric">
+                  <strong>14.67×</strong
+                  ><span>Fastest mask generation relative to baseline (L1024/B1)</span>
+                </div>
+              </div>
+              <span class="detail-label">Benchmarks / Baseline → Optimized</span>
+              <table
+                class="benchmark-table"
+                aria-label="Embedding Gemma 2 attention-mask benchmark results"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Workload</th>
+                    <th scope="col">Time saved</th>
+                    <th scope="col">Mask speedup</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>L512/B8</td>
+                    <td>22.61%</td>
+                    <td>6.16×</td>
+                  </tr>
+                  <tr>
+                    <td>L1024/B1</td>
+                    <td>20.76%</td>
+                    <td>14.67×</td>
+                  </tr>
+                  <tr>
+                    <td>L2048/B2</td>
+                    <td>31.52%</td>
+                    <td>8.16×</td>
+                  </tr>
+                  <tr>
+                    <td>L4096/B1</td>
+                    <td>38.71%</td>
+                    <td>9.47×</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                At L4096/B1, total time fell from 156.47 to 95.89 ms, while mask generation fell from
+                67.23 to 7.10 ms. Results are for the reported benchmark workloads.
+              </p>
+            </div>
+          </details>
+          <details data-category="AI">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12 9 4h7l5 8-5 8H9zM9 4l7 16m0-16L9 20M4 12h17" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Jev RAG</strong>A small decision model for retrieval and reranking.</span
+              >
+              <span class="stat">72% lower latency</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Developed a retrieval pipeline with reranking that reduced latency by 72% and costs by
+                70% in the reported evaluation.
+              </p>
+              <div class="detail-metrics">
+                <div class="metric"><strong>−72%</strong><span>Latency</span></div>
+                <div class="metric"><strong>−70%</strong><span>Cost</span></div>
+              </div>
+              <a
+                class="project-link"
+                href="https://github.com/Max-sm-yc/Jev-RAG"
+                target="_blank"
+                rel="noopener noreferrer"
+                >View repository ↗</a
+              >
+            </div>
+          </details>
+          <details data-category="Business">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M2 10l2-7h16l2 7Q20 15 16 10Q12 15 8 10Q4 15 2 10M4 13v8h16v-8M9 21v-6h6v6"
+                  /></svg
+              ></span>
+              <span class="description"
+                ><strong>Birdfeeder</strong>A student-run concessions business I co-founded and
+                lead.</span
+              >
+              <span class="stat">$60K lifetime revenue</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Co-Founder &amp; CEO. Led an acquisition that doubled annual revenue and contributed more
+                than $5,000 in grants to student organizations.
+              </p>
+              <div class="detail-metrics">
+                <div class="metric"><strong>$50K</strong><span>Annualized revenue</span></div>
+                <div class="metric"><strong>$5K+</strong><span>Student grants</span></div>
+              </div>
+            </div>
+          </details>
+          <details data-category="Systems">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"
+                  /></svg
+              ></span>
+              <span class="description"
+                ><strong>Gated Convolution Kernel</strong>A custom CUDA and CUTLASS kernel benchmarked
+                against torch.compile.</span
+              >
+              <span class="stat">42% faster execution</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Implemented a custom CUDA/CUTLASS gated convolution kernel, achieving 42% faster
+                execution than the torch.compile baseline in the reported benchmark.
+              </p>
+              <a
+                class="project-link"
+                href="https://github.com/Max-sm-yc/ConvolutionGate"
+                target="_blank"
+                rel="noopener noreferrer"
+                >View repository ↗</a
+              >
+            </div>
+          </details>
+          <details data-category="Systems AI">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 17 8 7l4 7 4-7 6 10M2 21h20" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Bonsai 2</strong>GPU scheduling for ternary model inference in PrismML’s
+                llama.cpp fork.</span
+              >
+              <span class="stat">8% faster decode</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Directed autonomous experiments optimizing Bonsai 2 27B PTQ1 inference. Assigned one
+                output row per work item to reduce register usage. The change was merged upstream.
+              </p>
+              <div class="detail-metrics">
+                <div class="metric"><strong>+8%</strong><span>Decode speed</span></div>
+                <div class="metric"><strong>108 → 76</strong><span>Registers per thread</span></div>
+              </div>
+              <a
+                class="project-link"
+                href="https://github.com/Max-sm-yc/bonsai-llama-cpp-fork"
+                target="_blank"
+                rel="noopener noreferrer"
+                >View repository ↗</a
+              >
+            </div>
+          </details>
+          <details data-category="AI Business">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 16-6l2 2m0-5v5h-5M21 12A9 9 0 0 1 5 18l-2-2m0 5v-5h5" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Finance Loop</strong>AI-assisted accounting and inventory management for
+                retailers.</span
+              >
+              <span class="stat">Receipt processing</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Finance Loop extracts structured data from receipts, matches it to inventory, and lets a
+                person review changes before updating business records.
+              </p>
+            </div>
+          </details>
+          <details data-category="Business">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3v18h18M6 15l5-6 4 3 6-8" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Student Endowment</strong>President and head portfolio manager for a student-run
+                fund.</span
+              >
+              <span class="stat">$61K managed</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Managed the school's student endowment, worked on statistical arbitrage, and helped
+                increase assets under management by 50%. The program has been sponsored by Morgan Stanley
+                PWM and Jane Street.
+              </p>
+            </div>
+          </details>
+          <details data-category="AI">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"
+                  /></svg
+              ></span>
+              <span class="description"
+                ><strong>Vector Database &amp; Search</strong>An embedding database with cosine
+                similarity search.</span
+              >
+              <span class="stat">C++ retrieval</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Implemented embedding storage and similarity search to understand the retrieval
+                primitives underlying modern AI applications.
+              </p>
+              <a class="project-link" href="https://github.com/Max-sm-yc/embeddingDB"
+                >View repository ↗</a
+              >
+            </div>
+          </details>
+          <details data-category="Systems">
+            <summary>
+              <span class="glyph"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 1 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11" /></svg
+              ></span>
+              <span class="description"
+                ><strong>Tensor C++</strong>Tensor operations, matrix multiplication and linear layers
+                from scratch.</span
+              >
+              <span class="stat">C++ numerics</span>
+              <span class="toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="detail">
+              <p>
+                Explored low-level numerical computation by implementing basic tensor and neural-network
+                building blocks from scratch.
+              </p>
+              <a class="project-link" href="https://github.com/Max-sm-yc/tensorcpp">View repository ↗</a>
+            </div>
+          </details>
         </div>
-        <details data-category="Systems">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2 1 8l11 6 11-6zM1 12l11 6 11-6M1 16l11 6 11-6" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Embedding Gemma 2</strong>Faster attention mask construction in llama.cpp.</span
-            >
-            <span class="stat">Up to 38.71% lower latency</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Profiled Embedding Gemma 2 workloads through an autonomous research loop and identified CPU
-              attention-mask construction as a disproportionate cost. For eligible contiguous sequence
-              layouts, computed each query row's allowed key interval directly instead of checking every
-              query/key pair, then filled the interval in bulk. An eligibility-gated fallback preserves
-              the general mask path for unsupported layouts.
-            </p>
-            <div class="detail-metrics">
-              <div class="metric">
-                <strong>−38.71%</strong
-                ><span>Largest measured end-to-end latency reduction (L4096/B1)</span>
-              </div>
-              <div class="metric">
-                <strong>14.67×</strong
-                ><span>Fastest mask generation relative to baseline (L1024/B1)</span>
-              </div>
-            </div>
-            <span class="detail-label">Benchmarks / Baseline → Optimized</span>
-            <table
-              class="benchmark-table"
-              aria-label="Embedding Gemma 2 attention-mask benchmark results"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">Workload</th>
-                  <th scope="col">Time saved</th>
-                  <th scope="col">Mask speedup</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>L512/B8</td>
-                  <td>22.61%</td>
-                  <td>6.16×</td>
-                </tr>
-                <tr>
-                  <td>L1024/B1</td>
-                  <td>20.76%</td>
-                  <td>14.67×</td>
-                </tr>
-                <tr>
-                  <td>L2048/B2</td>
-                  <td>31.52%</td>
-                  <td>8.16×</td>
-                </tr>
-                <tr>
-                  <td>L4096/B1</td>
-                  <td>38.71%</td>
-                  <td>9.47×</td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              At L4096/B1, total time fell from 156.47 to 95.89 ms, while mask generation fell from 67.23
-              to 7.10 ms. Results are for the reported benchmark workloads.
-            </p>
-          </div>
-        </details>
-        <details data-category="AI">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 12 9 4h7l5 8-5 8H9zM9 4l7 16m0-16L9 20M4 12h17" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Jev RAG</strong>A small decision model for retrieval and reranking.</span
-            >
-            <span class="stat">72% lower latency</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Developed a retrieval pipeline with reranking that reduced latency by 72% and costs by 70%
-              in the reported evaluation.
-            </p>
-            <div class="detail-metrics">
-              <div class="metric"><strong>−72%</strong><span>Latency</span></div>
-              <div class="metric"><strong>−70%</strong><span>Cost</span></div>
-            </div>
-            <a
-              class="project-link"
-              href="https://github.com/Max-sm-yc/Jev-RAG"
-              target="_blank"
-              rel="noopener noreferrer"
-              >View repository ↗</a
-            >
-          </div>
-        </details>
-        <details data-category="Business">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M2 10l2-7h16l2 7Q20 15 16 10Q12 15 8 10Q4 15 2 10M4 13v8h16v-8M9 21v-6h6v6"
-                /></svg
-            ></span>
-            <span class="description"
-              ><strong>Birdfeeder</strong>A student-run concessions business I co-founded and lead.</span
-            >
-            <span class="stat">$60K lifetime revenue</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Co-Founder &amp; CEO. Led an acquisition that doubled annual revenue and contributed more
-              than $5,000 in grants to student organizations.
-            </p>
-            <div class="detail-metrics">
-              <div class="metric"><strong>$50K</strong><span>Annualized revenue</span></div>
-              <div class="metric"><strong>$5K+</strong><span>Student grants</span></div>
-            </div>
-          </div>
-        </details>
-        <details data-category="Systems">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"
-                /></svg
-            ></span>
-            <span class="description"
-              ><strong>Gated Convolution Kernel</strong>A custom CUDA and CUTLASS kernel benchmarked
-              against torch.compile.</span
-            >
-            <span class="stat">42% faster execution</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Implemented a custom CUDA/CUTLASS gated convolution kernel, achieving 42% faster execution
-              than the torch.compile baseline in the reported benchmark.
-            </p>
-            <a
-              class="project-link"
-              href="https://github.com/Max-sm-yc/ConvolutionGate"
-              target="_blank"
-              rel="noopener noreferrer"
-              >View repository ↗</a
-            >
-          </div>
-        </details>
-        <details data-category="Systems">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 17 8 7l4 7 4-7 6 10M2 21h20" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Bonsai 2</strong>GPU scheduling for ternary model inference in PrismML’s llama.cpp
-              fork.</span
-            >
-            <span class="stat">8% faster decode</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Directed autonomous experiments optimizing Bonsai 2 27B PTQ1 inference. Assigned one output
-              row per work item to reduce register usage. The change was merged upstream.
-            </p>
-            <div class="detail-metrics">
-              <div class="metric"><strong>+8%</strong><span>Decode speed</span></div>
-              <div class="metric"><strong>108 → 76</strong><span>Registers per thread</span></div>
-            </div>
-            <a
-              class="project-link"
-              href="https://github.com/Max-sm-yc/bonsai-llama-cpp-fork"
-              target="_blank"
-              rel="noopener noreferrer"
-              >View repository ↗</a
-            >
-          </div>
-        </details>
-        <details data-category="AI Business">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 12a9 9 0 0 1 16-6l2 2m0-5v5h-5M21 12A9 9 0 0 1 5 18l-2-2m0 5v-5h5" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Finance Loop</strong>AI-assisted accounting and inventory management for
-              retailers.</span
-            >
-            <span class="stat">Receipt processing</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Finance Loop extracts structured data from receipts, matches it to inventory, and lets a
-              person review changes before updating business records.
-            </p>
-          </div>
-        </details>
-        <details data-category="Business">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Student Endowment</strong>President and head portfolio manager for a student-run
-              fund.</span
-            >
-            <span class="stat">$61K managed</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Managed the school's student endowment, worked on statistical arbitrage, and helped
-              increase assets under management by 50%. The program has been sponsored by Morgan Stanley
-              PWM and Jane Street.
-            </p>
-          </div>
-        </details>
-        <details data-category="AI">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"
-                /></svg
-            ></span>
-            <span class="description"
-              ><strong>Vector Database &amp; Search</strong>An embedding database with cosine similarity
-              search.</span
-            >
-            <span class="stat">C++ retrieval</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Implemented embedding storage and similarity search to understand the retrieval primitives
-              underlying modern AI applications.
-            </p>
-            <a class="project-link" href="https://github.com/Max-sm-yc/embeddingDB">View repository ↗</a>
-          </div>
-        </details>
-        <details data-category="Systems">
-          <summary>
-            <span class="glyph"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 1 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11" /></svg
-            ></span>
-            <span class="description"
-              ><strong>Tensor C++</strong>Tensor operations, matrix multiplication and linear layers from
-              scratch.</span
-            >
-            <span class="stat">C++ numerics</span>
-            <span class="toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="detail">
-            <p>
-              Explored low-level numerical computation by implementing basic tensor and neural-network
-              building blocks from scratch.
-            </p>
-            <a class="project-link" href="https://github.com/Max-sm-yc/tensorcpp">View repository ↗</a>
-          </div>
-        </details>
       </section>
       <section id="about">
         <div>
