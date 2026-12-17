@@ -54,21 +54,22 @@ dialog.addEventListener("click", (event) => {
     dialog.close();
 });
 
-// Each entry sets the initial phase (in turns), period in seconds and optional short label.
+// Desktop and portrait phases (turns), period in seconds and optional short label.
+// Each layout has its own timing to separate satellites at projected crossings.
 const paths = {
-  "Embedding Gemma 2": [0.33, 108],
-  "Jev RAG": [0.9075, 54],
-  Birdfeeder: [0.76, 54],
-  "Gated Convolution Kernel": [0.67, 54, "Gated Conv."],
-  "Bonsai 2": [0.605, 108],
-  "Finance Loop": [0.001, 108],
-  "Student Endowment": [0.22, 54, "Endowment"],
-  "Vector Database & Search": [0.4625, 54, "Vector Search"],
-  "Tensor C++": [0.12, 54],
+  "Embedding Gemma 2": [0.29028, 0.23056, 108],
+  "Jev RAG": [0.42778, 0.82778, 54],
+  Birdfeeder: [0.52222, 0.51944, 54],
+  "Gated Convolution Kernel": [0.78888, 0.30834, 54, "Gated Conv."],
+  "Bonsai 2": [0.82083, 0.74861, 108],
+  "Finance Loop": [0, 0, 108],
+  "Student Endowment": [0.43888, 0.43888, 54, "Endowment"],
+  "Vector Database & Search": [0.90834, 0.88056, 54, "Vector Search"],
+  "Tensor C++": [0.25278, 0.25556, 54],
 };
 const satellites = [...projects].map((project) => {
   const title = project.querySelector("strong").textContent;
-  const [phase, period, label] = paths[title] || [0, 80];
+  const [phase, mobilePhase, period, label] = paths[title] || [0, 0, 80];
   const topics = project.dataset.category.split(" ");
   const indices = topics.map((topic) => worlds.findIndex((world) => world.textContent === topic));
   const button = document.createElement("button");
@@ -78,7 +79,7 @@ const satellites = [...projects].map((project) => {
   button.setAttribute("aria-haspopup", "dialog");
   button.onclick = () => showProject(project);
   space.append(button);
-  return { button, phase, period, indices };
+  return { button, phase, mobilePhase, period, indices };
 });
 
 let width,
@@ -92,19 +93,177 @@ let visible = false,
 const sky = document.createElement("canvas");
 const background = sky.getContext("2d");
 
-// Rotate the coordinate system on narrow screens. Two-topic projects follow
-// a lemniscate whose lobes enclose their respective topic centers.
+// World coordinates are in the XZ plane, with Y pointing up.
+let centers,
+  unit,
+  yaw = 0,
+  tilt = 0,
+  starBoxes,
+  drag;
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+function project(x, y, z) {
+  const phone = compact.matches;
+  const pitch = (phone ? 0.94 : 0.57) + tilt;
+  const depth = x * Math.sin(yaw) + z * Math.cos(yaw);
+  const distance = phone ? 24 : 8.5;
+  const k = (unit * distance) / (distance - depth * Math.cos(pitch) - y * Math.sin(pitch));
+  return [
+    width / 2 + (x * Math.cos(yaw) - z * Math.sin(yaw)) * k,
+    height * (phone ? 0.445 : 0.423) + (depth * Math.sin(pitch) - y * Math.cos(pitch)) * k,
+    k,
+  ];
+}
+
+// A shared path uses the line between the two stars as its local axis.
 function position(indices, angle) {
+  const [x, z] = centers[indices[0]];
+  if (indices.length === 1)
+    return project(x + 0.68 * Math.cos(angle), 0.055, z + 0.68 * Math.sin(angle));
+  const [u, v] = centers[indices[1]];
+  const length = Math.hypot(u - x, v - z);
+  const along = 0.5 + (0.5 + 0.86 / length) * Math.cos(angle);
+  const across = (0.87 * Math.sin(2 * angle)) / length;
+  return project(
+    x + (u - x) * along - (v - z) * across,
+    0.105 + 0.05 * Math.sin(angle),
+    z + (v - z) * along + (u - x) * across,
+  );
+}
+
+function gravityGrid() {
+  const c = background;
   const vertical = compact.matches;
-  const length = vertical ? height : width;
-  const radius = vertical ? Math.min(width * 0.25, 105) : height * 0.208;
-  const shared = indices.length === 2;
-  const along =
-    length * ((indices[0] + (shared ? 1 : 0.5)) / 3 + (shared ? 0.311 : 0.114) * Math.cos(angle));
-  const across =
-    (vertical ? width : height) / 2 +
-    (shared ? radius * 1.62 * Math.sin(2 * angle) : radius * Math.sin(angle));
-  return vertical ? [across, along] : [along, across];
+  const extent = vertical ? 6 : 4.5;
+  // Pull the mesh inward as well as downward near each mass.
+  const grid = new Path2D();
+  for (let axis = 0; axis < 2; axis++) {
+    for (let j = -54; j <= 54; j++) {
+      const fixed = j * 0.106;
+      for (let i = -140; i <= 140; i++) {
+        const t = (i * extent) / 140;
+        const x = axis ? fixed : t,
+          z = axis ? t : fixed;
+        let a = x,
+          b = z,
+          y = 0;
+        for (const [u, v] of centers) {
+          const r2 = (x - u) ** 2 + (z - v) ** 2;
+          const pull = 0.48 * Math.exp(-r2 * 1.65);
+          a += (u - x) * pull;
+          b += (v - z) * pull;
+          y -= 0.84 / (1 + 3.7 * r2);
+        }
+        const [sx, sy] = project(a, y, b);
+        if (i === -140) grid.moveTo(sx, sy);
+        else grid.lineTo(sx, sy);
+      }
+    }
+  }
+  c.lineWidth = 0.7;
+  c.strokeStyle = "#998de266";
+  c.stroke(grid);
+  // Edge fade keeps the curved surface continuous with the night sky.
+  c.globalCompositeOperation = "destination-in";
+  for (const horizontal of [true, false]) {
+    const fade = c.createLinearGradient(0, 0, horizontal ? width : 0, horizontal ? 0 : height);
+    fade.addColorStop(0, "transparent");
+    fade.addColorStop(horizontal ? 0.09 : 0.17, "black");
+    fade.addColorStop(horizontal ? 0.91 : 0.86, "black");
+    fade.addColorStop(1, "transparent");
+    c.fillStyle = fade;
+    c.fillRect(0, 0, width, height);
+  }
+  c.globalCompositeOperation = "source-over";
+  c.lineWidth = 1;
+}
+
+// Cache the photospheres so rotating the camera only changes their projection.
+function photosphere(color) {
+  const disc = document.createElement("canvas");
+  disc.width = disc.height = 160;
+  const c = disc.getContext("2d");
+  const g = c.createRadialGradient(70, 68, 0, 80, 80, 80);
+  g.addColorStop(0, "#fff");
+  g.addColorStop(0.73, color);
+  g.addColorStop(1, "#fff");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 160, 160);
+  let seed = 85;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 7500; i++) {
+    c.fillStyle = rand() < 0.8 ? "#ffffff68" : color + "66";
+    c.fillRect(rand() * 160, rand() * 160, rand() * 5, rand() * 5);
+  }
+  return disc;
+}
+const stars = colors.map(photosphere);
+
+function renderScene() {
+  const c = background;
+  // Fit the projected orbital envelope as the camera turns.
+  unit = 1;
+  let fit = Infinity;
+  for (const { indices } of satellites) {
+    for (let n = 0; n < 80; n++) {
+      const [x, y] = position(indices, (n * tau) / 80);
+      const baseline = height * (compact.matches ? 0.445 : 0.423);
+      fit = Math.min(
+        fit,
+        (width / 2 - 17) / Math.abs(x - width / 2),
+        (y > baseline ? height - baseline - 28 : baseline - 28) / Math.abs(y - baseline),
+      );
+    }
+  }
+  unit = Math.min(
+    fit,
+    compact.matches ? Math.min(width / 2.75, 166) : Math.min(width / 4.85, height / 2.58),
+  );
+  c.clearRect(0, 0, width, height);
+  gravityGrid();
+  let seed = 61;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < (width * height) / 540; i++) {
+    c.fillStyle = "rgba(236,232,255," + (0.1 + random() * 0.65) + ")";
+    const size = random() ** 3 * 1.65 + 0.3;
+    c.fillRect(random() * width, random() * height, size, size);
+  }
+  starBoxes = worlds.map((world, i) => {
+    const [u, v] = centers[i];
+    const [x, y, k] = project(u, -0.07, v);
+    const r = k * (i === 1 ? 0.164 : 0.145);
+    const halo = c.createRadialGradient(x, y, r * 0.8, x, y, r * 4.3);
+    for (const [stop, alpha] of [
+      [0, "ed"],
+      [0.09, "88"],
+      [0.36, "36"],
+      [1, "00"],
+    ])
+      halo.addColorStop(stop, colors[i] + alpha);
+    c.fillStyle = halo;
+    c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r, 0, tau);
+    c.clip();
+    c.drawImage(stars[i], x - r, y - r, 2 * r, 2 * r);
+    c.restore();
+    world.style.left = x + "px";
+    world.style.top = y + r + 16 + "px";
+    return [x - 46, y - r - 3, x + 46, y + r + 29];
+  });
+  tracks = new Map();
+  for (const item of satellites) {
+    const key = item.indices.join();
+    if (tracks.has(key)) continue;
+    const path = new Path2D();
+    for (let i = 0; i <= 360; i++) path.lineTo(...position(item.indices, (tau * i) / 360));
+    c.strokeStyle = item.indices.length === 1 ? "#fff5e7b8" : "#efe6ff94";
+    c.setLineDash(item.indices.length === 1 ? [] : [1.5, 3]);
+    c.stroke(path);
+    tracks.set(key, path);
+  }
+  c.setLineDash([]);
+  draw();
 }
 
 function layout() {
@@ -115,43 +274,24 @@ function layout() {
   canvas.width = sky.width = width * scale;
   canvas.height = sky.height = height * scale;
   for (const context of [ctx, background]) context.scale(scale, scale);
-  let seed = 61;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < (width * height) / 650; i++) {
-    background.fillStyle = "rgba(255,255,255," + (0.1 + random() * 0.52) + ")";
-    const size = random() * 1.45;
-    background.fillRect(random() * width, random() * height, size, size);
-  }
-  worlds.forEach((world, i) => {
-    const fraction = (i + 0.5) / 3;
-    world.style.left = (compact.matches ? width / 2 : width * fraction) + "px";
-    world.style.top = (compact.matches ? height * fraction : height / 2) + "px";
-  });
-  tracks = new Map();
+  const phone = compact.matches;
+
+  centers = phone
+    ? [
+        [-0.12, -2.42],
+        [0.12, 0],
+        [-0.12, 2.42],
+      ]
+    : [
+        [-1.23, -0.8],
+        [0, 0.91],
+        [1.23, -0.8],
+      ];
   for (const item of satellites) {
     item.width = item.button.offsetWidth;
     item.side = null;
-    const key = item.indices.join();
-    if (!tracks.has(key)) {
-      const path = new Path2D();
-      for (let i = 0; i <= 480; i++) path.lineTo(...position(item.indices, (tau * i) / 480));
-      const color = colors[item.indices[0]];
-      background.strokeStyle = color + "72";
-      if (item.indices.length === 2) {
-        const a = (item.indices[0] + 0.5) / 3,
-          b = a + 1 / 3;
-        const gradient = compact.matches
-          ? background.createLinearGradient(0, height * a, 0, height * b)
-          : background.createLinearGradient(width * a, 0, width * b, 0);
-        gradient.addColorStop(0, color + "88");
-        gradient.addColorStop(1, colors[item.indices[1]] + "88");
-        background.strokeStyle = gradient;
-      }
-      background.stroke(path);
-      tracks.set(key, path);
-    }
   }
-  draw();
+  renderScene();
 }
 
 function overlaps(a, b) {
@@ -174,7 +314,7 @@ function place(item, occupied) {
     [-w + 12, 8],
     [-12, 8],
   ];
-  for (const offset of [47, -81, 76, -110]) {
+  for (const offset of [47, -81, 76, -110, 106, -140]) {
     for (const ratio of [0.5, 0, 1]) candidates.push([-w * ratio, offset]);
   }
   let best = Infinity,
@@ -185,7 +325,7 @@ function place(item, occupied) {
     const rect = [left, top + 4, left + w, top + 30];
     const cost =
       occupied.reduce((sum, r) => sum + overlaps(rect, r), 0) +
-      (index === item.side ? -4 : index >= 8 ? index + 10 : index);
+      (index === item.side && index < 8 ? -4 : index >= 8 ? index + 10 : index);
     if (cost < best) {
       best = cost;
       box = rect;
@@ -210,15 +350,15 @@ function place(item, occupied) {
 function draw() {
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(sky, 0, 0, width, height);
-  const occupied = worlds.map((world, i) => {
-    const x = compact.matches ? width / 2 : (width * (i + 0.5)) / 3;
-    const y = compact.matches ? (height * (i + 0.5)) / 3 : height / 2;
-    return [x - 51, y - 39, x + 51, y + 64];
-  });
+  const occupied = [...starBoxes];
   for (const item of satellites) {
     const { indices, button } = item;
-    const angle = tau * (item.phase + elapsed / item.period);
-    [item.x, item.y] = position(indices, angle);
+    const angle =
+      tau *
+      ((compact.matches ? item.mobilePhase : item.phase) +
+        (elapsed + (compact.matches ? 97.75 : 15)) / item.period);
+    [item.x, item.y, item.scale] = position(indices, angle);
+    button.style.setProperty("--size", (10 * item.scale) / unit + "px");
     const index = indices.length === 1 || Math.cos(angle) < 0 ? indices[0] : indices[1];
     button.style.setProperty("--color", colors[index]);
     occupied.push([item.x - 9, item.y - 9, item.x + 9, item.y + 9]);
@@ -241,6 +381,54 @@ function draw() {
   for (const item of satellites) place(item, occupied);
 }
 
+// Restrict angles to keep paths in frame and leave vertical touch gestures for scrolling.
+const resetCamera = document.querySelector("#reset-camera");
+function rotate(angle, elevation) {
+  const limit = compact.matches ? 0.105 : 0.58;
+  yaw = clamp(angle, -limit, limit);
+  tilt = clamp(elevation, -0.13, 0.105);
+  resetCamera.disabled = yaw === 0 && tilt === 0;
+  renderScene();
+}
+resetCamera.onclick = () => rotate(0, 0);
+canvas.addEventListener("keydown", (event) => {
+  const step = compact.matches ? 0.035 : 0.12;
+  const changes = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, 0.04],
+    ArrowDown: [0, -0.04],
+    Home: [-yaw, -tilt],
+  };
+  const change = changes[event.key];
+  if (!change) return;
+  event.preventDefault();
+  rotate(yaw + change[0], tilt + change[1]);
+});
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || drag) return;
+  canvas.setPointerCapture(event.pointerId);
+  drag = { x: event.clientX, y: event.clientY, yaw, tilt, id: event.pointerId };
+  sync();
+});
+let pendingCamera;
+canvas.addEventListener("pointermove", (event) => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const angle = drag.yaw + ((event.clientX - drag.x) / width) * (compact.matches ? 0.45 : 2);
+  const elevation = drag.tilt + ((drag.y - event.clientY) / height) * 0.65;
+  cancelAnimationFrame(pendingCamera);
+  pendingCamera = requestAnimationFrame(() => rotate(angle, elevation));
+});
+canvas.addEventListener("lostpointercapture", () => {
+  drag = null;
+  sync();
+});
+compact.addEventListener("change", () => {
+  yaw = tilt = 0;
+  resetCamera.disabled = true;
+  layout();
+});
+
 function tick(now) {
   if (now - previous >= 32) {
     elapsed += Math.min(now - previous, 80) / 1000;
@@ -255,8 +443,9 @@ function sync() {
   draw();
   if (
     !paused &&
+    !drag &&
     !dialog.open &&
-    !space.querySelector(":focus-visible") &&
+    !space.querySelector(".satellite:focus-visible") &&
     !space.querySelector(".satellite:hover")
   ) {
     previous = performance.now();
@@ -271,7 +460,7 @@ function setPaused(value) {
   sync();
 }
 function setView(map) {
-  space.hidden = motion.hidden = !map;
+  space.hidden = motion.hidden = document.querySelector(".camera").hidden = !map;
   catalog.hidden = map;
   list.setAttribute("aria-pressed", !map);
   orbits.setAttribute("aria-pressed", map);

@@ -159,12 +159,16 @@ blockquote { border-left: 2px solid var(--accent); margin: 30px 0; padding-left:
 #catalog .filters { margin: 0 0 18px }
 #space {
   position: relative;
-  height: clamp(440px, 42vw, 535px);
+  height: clamp(475px, 46vw, 610px);
   border-top: 1px solid var(--line);
   isolation: isolate;
   background: radial-gradient(ellipse closest-side, #19130e70, transparent);
 }
-#space canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+#space canvas { cursor: grab; touch-action: pan-y pinch-zoom; position: absolute; inset: 0; width: 100%; height: 100% }
+#space canvas:active { cursor: grabbing }
+.camera:not([hidden]) { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #aaa; padding: 4px 0 12px }
+.camera button { padding-right: 0; font-size: inherit }
+.camera button:disabled { color: #888; cursor: default }
 .world {
   position: absolute;
   transform: translate(-50%,-50%);
@@ -173,53 +177,13 @@ blockquote { border-left: 2px solid var(--accent); margin: 30px 0; padding-left:
   letter-spacing: .11em;
   text-transform: uppercase;
   color: var(--tint);
-  text-shadow: 0 1px 4px black;
-  padding-top: 102px;
+
+  text-shadow: 0 0 4px #000,0 0 9px #000,0 0 12px #000;
   pointer-events: none;
 }
 .systems { --tint: #aacfff }
 .ai { --tint: #ff8654 }
 .business { --tint: #fcd293 }
-.world::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 71px;
-  height: 71px;
-  transform: translate(-50%,-50%);
-  border-radius: 50%;
-  background: linear-gradient(65deg,#030408 16%,transparent 68%), url('/sun.webp') center / 120%;
-  box-shadow: 0 0 38px -8px var(--tint);
-}
-.systems::before { filter: grayscale(1); box-shadow: inset -4px -2px 6px #dcecff88 }
-.systems::after {
-  content: '';
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 71px;
-  height: 71px;
-  transform: translate(-50%,-50%);
-  border-radius: 50%;
-  background: linear-gradient(60deg,#04070d 12%,#356dbc99 62%,#d6efff99);
-  box-shadow: inset -2px 1px 3px #b4dfff,0 0 42px #467dec55;
-}
-.ai::before { background: url('/sun.webp') center / 120%; box-shadow: 0 0 22px #ff521782,0 0 85px #ff521748 }
-.business::before {
-  background: linear-gradient(110deg,#ffffff33,#080400ee 85%),repeating-linear-gradient(165deg,#faa961,#ffe3b6 3px,#c16d3e 5px,#ffcf91 11px);
-  box-shadow: inset 2px 0 4px #fff5c6,0 0 36px #ffb95345;
-}
-.business::after {
-  content: '';
-  width: 116px;
-  height: 22px;
-  position: absolute;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%,-50%) rotate(-17deg);
-  border-radius: 50%;
-  border: 4px double #efc795b0;
-  clip-path: polygon(0 0,20% 0,20% 50%,80% 50%,80% 0,100% 0,100% 100%,0 100%);
-}
 .satellite {
   position: absolute;
   left: 0;
@@ -237,8 +201,8 @@ blockquote { border-left: 2px solid var(--accent); margin: 30px 0; padding-left:
   top: var(--y);
   left: var(--x);
   transform: translate(-50%,-50%);
-  width: 10px;
-  height: 10px;
+  width: var(--size);
+  height: var(--size);
   border-radius: 100%;
   background: var(--color);
   box-shadow: 0 0 10px var(--color), inset 2px 2px 3px #fff9;
@@ -268,7 +232,7 @@ dialog h2 { margin: 18px 0 }
 dialog .detail { margin: 20px 0 0 }
 dialog .stat { color: var(--accent) }
 @media(max-width: 900px) {
-  #space { height: 980px }
+  #space { height: clamp(690px, 225vw, 1070px) }
   .satellite { font-size: 13px; padding: 0 4px }
 }
 @media(max-width: 740px) {

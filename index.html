@@ -69,10 +69,17 @@
           </div>
         </div>
         <div id="space" hidden>
-          <canvas aria-hidden="true"></canvas>
+          <canvas
+            tabindex="0"
+            aria-label="3D gravity wells. Drag or use the arrow keys to rotate. Home resets the view."
+          ></canvas>
           <div class="world systems">Systems</div>
           <div class="world ai">AI</div>
           <div class="world business">Business</div>
+        </div>
+        <div class="camera" hidden>
+          <span>↔ &nbsp; Drag to rotate</span>
+          <button id="reset-camera" disabled>Reset view</button>
         </div>
         <dialog aria-labelledby="project-title">
           <button class="close" aria-label="Close project">×</button>
