@@ -1,168 +1,393 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="Max Sun — building across applications, intelligent systems, and compute infrastructure.">
-  <title>Max Sun — Across the Stack</title>
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <style>
-    :root { --ink:#171717; --muted:#696969; --faint:#929292; --line:#e4e4e4; --canvas:#fff; --soft:#f7f7f7; --max:1500px; --header:68px; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:90px; }
-    body { margin:0; background:var(--canvas); color:var(--ink); font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; }
-    a { color:inherit; text-decoration:none; }
-    button { font:inherit; }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
-    .wrap { width:min(calc(100% - 88px),var(--max)); margin-inline:auto; }
-    .nav { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(16px); }
-    .nav-inner { height:var(--header); display:flex; align-items:center; justify-content:space-between; gap:24px; }
-    .wordmark { font-weight:750; letter-spacing:-.035em; font-size:15px; white-space:nowrap; }
-    .nav-links { display:flex; align-items:center; gap:30px; color:var(--muted); font-size:13px; }
-    .nav-links a:hover, .text-link:hover, .project-link:hover { color:var(--ink); }
-    .nav-links a:last-child { color:var(--ink); }
-    .intro { padding:70px 0 58px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.75fr); gap:56px; align-items:end; }
-    .overline { color:var(--muted); font-size:10px; letter-spacing:.19em; text-transform:uppercase; font-weight:750; }
-    h1,h2,h3,p { margin-top:0; }
-    h1 { font-size:clamp(50px,6.7vw,112px); font-weight:690; line-height:.98; letter-spacing:-.078em; margin:21px 0 18px; }
-    .tagline { font-size:clamp(21px,2.1vw,29px); letter-spacing:-.04em; line-height:1.24; margin:0; }
-    .intro-right { padding-bottom:5px; }
-    .intro-right p { max-width:485px; color:var(--muted); font-size:15px; line-height:1.8; margin-bottom:22px; }
-    .quick-links { display:flex; flex-wrap:wrap; gap:23px; font-weight:650; font-size:13px; }
-    .quick-links a:hover { text-decoration:underline; text-underline-offset:5px; }
-    .work-section { border-top:1px solid var(--line); }
-    .section-meta { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:18px 0 25px; }
-    .section-meta p { margin:0; }
-    .section-note { color:var(--faint); font-size:11px; }
-    .work-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); border-bottom:0; }
-    .stream { min-width:0; display:flex; flex-direction:column; }
-    .stream + .stream { border-left:1px solid var(--line); }
-    .stream-head { padding:27px 27px 23px; border-bottom:1px solid var(--line); min-height:142px; }
-    .stream-index { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--faint); font:11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.045em; }
-    .stream h2 { font-size:clamp(21px,2vw,30px); font-weight:680; letter-spacing:-.05em; margin:19px 0 0; line-height:1.15; }
-    .stream-list { height:min(60vh,620px); min-height:385px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:#ccc transparent; }
-    .stream-list::-webkit-scrollbar { width:5px; }
-    .stream-list::-webkit-scrollbar-thumb { background:#ccc; }
-    .project { border-bottom:1px solid var(--line); }
-    .project summary { display:block; list-style:none; cursor:pointer; padding:29px 27px 26px; transition:background .15s ease; }
-    .project summary::-webkit-details-marker { display:none; }
-    .project summary:hover, .project[open] summary { background:var(--soft); }
-    .project-top { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-    .project-kind { color:var(--faint); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em; }
-    .project-icon { width:22px; height:22px; display:grid; place-items:center; font-size:20px; font-weight:300; transition:transform .18s; flex:none; }
-    .project[open] .project-icon { transform:rotate(45deg); }
-    .project h3 { font-size:clamp(17px,1.45vw,21px); letter-spacing:-.035em; font-weight:670; line-height:1.25; margin:14px 0 10px; }
-    .project-blurb { font-size:13px; color:var(--muted); line-height:1.7; margin:0; }
-    .project-stat { display:block; margin-top:20px; font:600 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:-.025em; }
-    .project-detail { padding:0 27px 27px; background:var(--soft); }
-    .project-detail p { margin:0 0 15px; font-size:13px; line-height:1.8; color:#505050; }
-    .detail-label { display:block; padding-top:4px; margin-bottom:8px; color:var(--faint); text-transform:uppercase; font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.08em; }
-    .detail-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:20px 0; }
-    .metric { padding:12px; border:1px solid #e2e2e2; background:#fff; }
-    .metric strong { display:block; font:650 17px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:-.05em; }
-    .metric span { display:block; margin-top:6px; color:var(--muted); font-size:10px; line-height:1.4; }
-    .project-link { font-size:12px; font-weight:750; border-bottom:1px solid currentColor; padding-bottom:2px; display:inline-block; }
-    .stream-bottom { border-top:1px solid var(--line); padding:12px 27px; display:flex; justify-content:space-between; color:var(--faint); font:10px ui-monospace,SFMono-Regular,Consolas,monospace; }
-    .benchmark-table { width:100%; border-collapse:collapse; margin:10px 0 21px; font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; }
-    .benchmark-table th { font-size:10px; font-weight:650; color:var(--muted); text-align:left; border-bottom:1px solid #d5d5d5; padding:7px 4px 9px 0; }
-    .benchmark-table td { border-bottom:1px solid #e2e2e2; padding:8px 4px 8px 0; }
-    .benchmark-table th:not(:first-child), .benchmark-table td:not(:first-child) { text-align:right; }
-    .benchmark-table th:last-child, .benchmark-table td:last-child { padding-right:0; }
-    .below { display:grid; grid-template-columns:1fr 1fr; gap:12%; padding:95px 0 100px; }
-    .below h2 { font-size:clamp(28px,3vw,43px); line-height:1.15; letter-spacing:-.055em; font-weight:670; margin:17px 0 25px; }
-    .below p { font-size:14px; line-height:1.9; color:var(--muted); max-width:610px; }
-    .facts { display:grid; grid-template-columns:1fr; gap:0; margin:0; }
-    .facts > div { display:grid; grid-template-columns:118px 1fr; padding:14px 0; gap:16px; border-top:1px solid var(--line); }
-    .facts dt { color:var(--faint); font-size:12px; }
-    .facts dd { margin:0; font-size:13px; }
-    .small-label { font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.13em; color:var(--muted); text-transform:uppercase; margin:31px 0 11px; }
-    .recognition { padding:0; margin:0; list-style:none; }
-    .recognition li { padding:11px 0; border-top:1px solid var(--line); font-size:13px; }
-    .recognition span { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
-    footer { border-top:1px solid var(--line); padding:24px 0 30px; }
-    .footer-inner { display:flex; justify-content:space-between; align-items:center; gap:20px; font-size:12px; color:var(--muted); }
-    .footer-inner strong { color:var(--ink); }
-    @media(max-width:900px) { .intro { grid-template-columns:1fr; gap:22px; padding-top:58px; } .intro-right p { max-width:700px; } .wrap { width:min(calc(100% - 48px),var(--max)); } .stream-head,.project summary { padding-left:18px; padding-right:18px; } .project-detail { padding-left:18px; padding-right:18px; } .stream h2 { font-size:22px; } .below { gap:6%; } }
-    @media(max-width:680px) { :root { --header:58px; } .wrap { width:calc(100% - 36px); } .nav-links { gap:17px; font-size:12px; } .nav-links .optional { display:none; } .intro { padding:52px 0 55px; } h1 { font-size:clamp(58px,15vw,90px); } .tagline { font-size:22px; } .section-note { display:none; } .work-grid { grid-template-columns:1fr; } .stream + .stream { border-left:0; border-top:1px solid var(--ink); } .stream-head { min-height:0; padding:21px 19px; } .stream h2 { margin-top:12px; } .stream-list { height:auto; min-height:0; max-height:none; overflow:visible; } .project summary { padding:24px 19px; } .project-detail { padding:0 19px 25px; } .stream-bottom { display:none; } .below { grid-template-columns:1fr; gap:48px; padding:66px 0 76px; } .footer-inner { align-items:flex-start; flex-direction:column; gap:7px; } }
-    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition:none !important; } }
-  </style>
-</head>
-<body id="top">
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="wordmark" href="#top" aria-label="Max Sun — back to top">MAX SUN</a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#work">Work</a><a href="#about">About</a><a href="/blog/">Blog</a><a class="optional" href="#background">Background</a><a href="mailto:max-sm-yc@gmail.com">Contact ↗</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Max Sun — building across applications, intelligent systems, and compute infrastructure."
+    />
+    <title>Max Sun — Student &amp; Engineer</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/work.js"></script>
+  </head>
+  <body id="top">
+    <header class="nav wrap">
+      <a class="brand" href="/" aria-label="Max Sun home"
+        ><img src="/icon.svg" width="32" height="32" alt="" />Max Sun</a
+      >
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/blog/">Blog</a>
+        <a class="resume" href="/MaxResume.pdf" target="_blank" rel="noopener"
+          >Resume <span aria-hidden="true">↗</span></a
+        >
       </nav>
-    </div>
-  </header>
-  <main>
-    <section class="wrap intro" aria-labelledby="hero-title">
-      <div>
-        <div class="overline">Student / Engineer / Builder</div>
-        <h1 id="hero-title">Max Sun<span aria-hidden="true">.</span></h1>
-        <p class="tagline">Working across the stack.</p>
-      </div>
-      <div class="intro-right">
-        <p>From operating businesses to building intelligent systems and optimizing the infrastructure beneath them. I work across applications, models, and compute to make useful things work better.</p>
-        <div class="quick-links"><a href="https://github.com/Max-sm-yc" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="mailto:max-sm-yc@gmail.com">Email ↗</a><a href="#work">Explore work ↓</a></div>
-      </div>
-    </section>
-
-    <section id="work" class="work-section" aria-label="Selected work">
-      <div class="wrap">
-        <div class="section-meta"><p class="overline">Selected work / Three layers</p><p class="section-note">Scroll each column independently · Select a project to expand</p></div>
-        <div class="work-grid">
-          <section class="stream" aria-labelledby="apps-title">
-            <div class="stream-head"><div class="stream-index"><span>01 / APPLICATIONS</span><span>↑ USER</span></div><h2 id="apps-title">Business &amp;<br>Applications</h2></div>
-            <div class="stream-list" tabindex="0" aria-label="Business and applications projects, scrollable">
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Venture / Operations</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Birdfeeder</h3><p class="project-blurb">Co-founded and operated a concessions business, scaling through acquisition and supporting student organizations.</p><span class="project-stat">$60K lifetime revenue ↗</span></summary><div class="project-detail"><span class="detail-label">Impact</span><p>Co-Founder &amp; CEO. Led an acquisition that doubled annual revenue and contributed more than $5,000 in grants to student organizations.</p><div class="detail-metrics"><div class="metric"><strong>$50K</strong><span>Annualized revenue</span></div><div class="metric"><strong>$5K+</strong><span>Student grants</span></div></div></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Finance / Leadership</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Student Endowment</h3><p class="project-blurb">President and Head Portfolio Manager of a student-run investment endowment.</p><span class="project-stat">$61K AUM / +50% growth</span></summary><div class="project-detail"><span class="detail-label">Experience</span><p>Managed the school's student endowment, worked on statistical arbitrage, and helped increase assets under management by 50%. The program has been sponsored by Morgan Stanley PWM and Jane Street.</p></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Product / Retail</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Finance Loop</h3><p class="project-blurb">An agentic operating system for retail businesses, linking receipts, inventory, and financial workflows.</p><span class="project-stat">AI-assisted operations ↗</span></summary><div class="project-detail"><span class="detail-label">Product</span><p>Supervised AI workflows for point-of-sale businesses, using evidence-grounded agents to prepare operational and financial records. Designed to reduce friction in routine retail administration.</p><p>Connects business-facing workflows to the agent systems featured in the neighboring column.</p></div></details>
-            </div><div class="stream-bottom"><span>OPERATE / BUILD</span><span>SCROLL ↓</span></div>
-          </section>
-
-          <section class="stream" aria-labelledby="ai-title">
-            <div class="stream-head"><div class="stream-index"><span>02 / INTELLIGENCE</span><span>↔ LOGIC</span></div><h2 id="ai-title">Models &amp;<br>Agents</h2></div>
-            <div class="stream-list" tabindex="0" aria-label="Models and agents projects, scrollable">
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Agents / Retrieval</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Jev RAG Pipeline</h3><p class="project-blurb">Retrieval and reranking pipeline using a small decision model to improve efficiency.</p><span class="project-stat">−72% latency / −70% cost</span></summary><div class="project-detail"><span class="detail-label">Result</span><p>Developed a retrieval pipeline with reranking that reduced latency by 72% and costs by 70% in the reported evaluation.</p><div class="detail-metrics"><div class="metric"><strong>−72%</strong><span>Latency</span></div><div class="metric"><strong>−70%</strong><span>Cost</span></div></div><a class="project-link" href="https://github.com/Max-sm-yc/Jev-RAG" target="_blank" rel="noopener noreferrer">View repository ↗</a></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Agentic Systems / Product</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Finance Loop Agent Workflows</h3><p class="project-blurb">Evidence-grounded processing of business documents into structured operational records.</p><span class="project-stat">Receipts → structured records</span></summary><div class="project-detail"><span class="detail-label">System design</span><p>Built workflows around receipt ingestion, structured data extraction, and human-supervised updates to business records. A technical view into the intelligence layer.</p></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Search / C++</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Vector Database &amp; Search</h3><p class="project-blurb">C++ embedding database with cosine-similarity search and top-k retrieval.</p><span class="project-stat">C++ / Vector retrieval</span></summary><div class="project-detail"><span class="detail-label">Foundation</span><p>Implemented embedding storage and similarity search to understand the retrieval primitives underlying modern AI applications.</p></div></details>
-            </div><div class="stream-bottom"><span>REASON / RETRIEVE</span><span>SCROLL ↓</span></div>
-          </section>
-
-          <section class="stream" aria-labelledby="infra-title">
-            <div class="stream-head"><div class="stream-index"><span>03 / INFRASTRUCTURE</span><span>↓ MACHINE</span></div><h2 id="infra-title">Compute &amp;<br>Hardware</h2></div>
-            <div class="stream-list" tabindex="0" aria-label="Compute and hardware projects, scrollable">
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Inference / C++ / Autonomous Research</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Embedding Gemma 2 — Mask Fast Path</h3><p class="project-blurb">An autonomous optimization loop uncovered an attention-mask bottleneck in llama.cpp. Built a layout-aware fast path that replaces per-pair checks with contiguous bulk fills.</p><span class="project-stat">Up to −38.71% latency / 14.67× mask speedup</span></summary><div class="project-detail"><span class="detail-label">Approach</span><p>Profiled Embedding Gemma 2 workloads through an autonomous research loop and identified CPU attention-mask construction as a disproportionate cost. For eligible contiguous sequence layouts, computed each query row's allowed key interval directly instead of checking every query/key pair, then filled the interval in bulk. An eligibility-gated fallback preserves the general mask path for unsupported layouts.</p><div class="detail-metrics"><div class="metric"><strong>−38.71%</strong><span>Largest measured end-to-end latency reduction (L4096/B1)</span></div><div class="metric"><strong>14.67×</strong><span>Fastest mask generation relative to baseline (L1024/B1)</span></div></div><span class="detail-label">Benchmarks / Baseline → Optimized</span><table class="benchmark-table" aria-label="Embedding Gemma 2 attention-mask benchmark results"><thead><tr><th scope="col">Workload</th><th scope="col">Total ↓</th><th scope="col">Mask speedup</th></tr></thead><tbody><tr><td>L512/B8</td><td>22.61%</td><td>6.16×</td></tr><tr><td>L1024/B1</td><td>20.76%</td><td>14.67×</td></tr><tr><td>L2048/B2</td><td>31.52%</td><td>8.16×</td></tr><tr><td>L4096/B1</td><td>38.71%</td><td>9.47×</td></tr></tbody></table><p>At L4096/B1, total time fell from 156.47 to 95.89 ms, while mask generation fell from 67.23 to 7.10 ms. Results are for the reported benchmark workloads.</p></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">Inference / Quantization</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Bonsai 2 — PTQ1 Decode</h3><p class="project-blurb">Optimized ternary model inference in PrismML's llama.cpp fork through GPU work-item scheduling.</p><span class="project-stat">+8% decode speed / merged PR</span></summary><div class="project-detail"><span class="detail-label">Optimization</span><p>Directed autonomous experiments optimizing Bonsai 2 27B PTQ1 inference. Reduced register usage by assigning one output row per work item; the change was merged upstream.</p><div class="detail-metrics"><div class="metric"><strong>+8%</strong><span>Decode speed</span></div><div class="metric"><strong>108 → 76</strong><span>Registers per thread</span></div></div><a class="project-link" href="https://github.com/Max-sm-yc/bonsai-llama-cpp-fork" target="_blank" rel="noopener noreferrer">View repository ↗</a></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">CUDA / CUTLASS</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Gated Convolution Kernel</h3><p class="project-blurb">Custom GPU convolution kernel benchmarked against a torch.compile implementation.</p><span class="project-stat">42% faster execution</span></summary><div class="project-detail"><span class="detail-label">Kernel engineering</span><p>Implemented a custom CUDA/CUTLASS gated convolution kernel, achieving 42% faster execution than the torch.compile baseline in the reported benchmark.</p><a class="project-link" href="https://github.com/Max-sm-yc/ConvolutionGate" target="_blank" rel="noopener noreferrer">View repository ↗</a></div></details>
-              <details class="project"><summary><div class="project-top"><span class="project-kind">C++ / Fundamentals</span><span class="project-icon" aria-hidden="true">+</span></div><h3>Tensor C++</h3><p class="project-blurb">Reimplemented foundational deep-learning tensor operations, matrix multiplication, and linear layers.</p><span class="project-stat">C++ / Tensor primitives</span></summary><div class="project-detail"><span class="detail-label">Foundation</span><p>Explored low-level numerical computation by implementing basic tensor and neural-network building blocks from scratch.</p></div></details>
-            </div><div class="stream-bottom"><span>OPTIMIZE / EXECUTE</span><span>SCROLL ↓</span></div>
-          </section>
+    </header>
+    <main class="wrap">
+      <section class="intro" aria-labelledby="name">
+        <div>
+          <p class="overline">Student &amp; Engineer</p>
+          <h1 id="name">Max Sun<span>.</span></h1>
+          <p class="bio">
+            I build AI systems, optimize GPU kernels, and run a student business in Cincinnati, Ohio.
+          </p>
+          <div class="links">
+            <a href="mailto:max-sm-yc@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m3 6 9 7 9-7" /></svg
+              >Email</a
+            >
+            <a href="https://github.com/Max-sm-yc">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 22v-4c-4 1-4-2-6-2m12 6v-3.5c0-1-.2-1.8-1-2.5 3.5-.4 7-1.7 7-7 0-1.5-.5-2.6-1.5-3.6.3-1 .3-2.3-.2-3.4-1.5 0-3.3 1-4 1.5a14 14 0 0 0-6.6 0C8 3 6.2 2 4.7 2c-.5 1.1-.5 2.4-.2 3.4C3.5 6.4 3 7.5 3 9c0 5.3 3.5 6.6 7 7-.8.7-1 1.5-1 2.5"
+                /></svg
+              >GitHub</a
+            >
+            <a href="https://www.linkedin.com/in/max-sun-042b08334/">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="3" />
+                <path stroke-width="2.4" d="M7 10v7m4-7v7m0-4a3 3 0 0 1 6 0v4M7 7h.01" /></svg
+              >LinkedIn</a
+            >
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="wrap below" id="about" aria-labelledby="about-title">
-      <div><div class="overline">About / Why the stack</div><h2 id="about-title">The layers connect.</h2><p>I began with the business and application layers: co-founding a venture and managing a student endowment. The operating and investment problems I encountered pushed me toward building the software underneath them.</p><p>That progression brought me to agents, inference, and GPU programming. I'm interested in building technically rigorous products, understanding their underlying machinery, and measuring whether they actually work.</p></div>
-      <div id="background"><div class="overline">Background / Selected details</div><h2>Beyond projects.</h2><dl class="facts"><div><dt>Education</dt><dd>Cincinnati Country Day School · High School Senior · 4.0 GPA</dd></div><div><dt>Academics</dt><dd>1570 SAT (800 Math, 770 EBRW); Linear Algebra, Differential Equations, AP Calculus BC, AP CSA</dd></div><div><dt>Languages</dt><dd>Python, C++, Java, CUDA C++</dd></div><div><dt>Tools</dt><dd>PyTorch, CUTLASS, LangChain, Git, GitHub</dd></div></dl><div class="small-label">Recognition</div><ul class="recognition"><li>Leaf Course AI Safety Cohort <span>Summer 2026 · ~10% acceptance rate</span></li><li>Citadel Securities High School Terminal Competition <span>7th of 29 teams</span></li><li>HiMCM <span>Meritorious designation</span></li><li>Academic distinction <span>Highest weighted GPA in class for three years</span></li></ul></div>
-    </section>
-  </main>
-  <footer><div class="wrap footer-inner"><strong>MAX SUN</strong><span>Applications ↔ Intelligence ↔ Infrastructure</span><a href="mailto:max-sm-yc@gmail.com">Get in touch ↗</a></div></footer>
-  <script>
-    // Avoid fighting browser scroll restoration or native details keyboard behavior.
-    // Collapse other entries within the same column when a project expands.
-    document.querySelectorAll('.project').forEach(project => {
-      project.addEventListener('toggle', () => {
-        if (!project.open) return;
-        const stream = project.closest('.stream-list');
-        stream.querySelectorAll('.project[open]').forEach(other => {
-          if (other !== project) other.open = false;
-        });
-      });
-    });
-  </script>
-</body>
+        <img class="sun" src="/sun.webp" width="1300" height="1300" alt="" fetchpriority="high" />
+      </section>
+      <section id="work" aria-labelledby="work-title">
+        <div class="section-head">
+          <h2 id="work-title">Selected work</h2>
+          <div class="filters" role="group" aria-label="Filter work" hidden>
+            <button aria-pressed="true">All</button>
+            <button aria-pressed="false">Systems</button>
+            <button aria-pressed="false">AI</button>
+            <button aria-pressed="false">Business</button>
+          </div>
+        </div>
+        <details data-category="Systems">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 1 8l11 6 11-6zM1 12l11 6 11-6M1 16l11 6 11-6" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Embedding Gemma 2</strong>Faster attention mask construction in llama.cpp.</span
+            >
+            <span class="stat">Up to 38.71% lower latency</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Profiled Embedding Gemma 2 workloads through an autonomous research loop and identified CPU
+              attention-mask construction as a disproportionate cost. For eligible contiguous sequence
+              layouts, computed each query row's allowed key interval directly instead of checking every
+              query/key pair, then filled the interval in bulk. An eligibility-gated fallback preserves
+              the general mask path for unsupported layouts.
+            </p>
+            <div class="detail-metrics">
+              <div class="metric">
+                <strong>−38.71%</strong
+                ><span>Largest measured end-to-end latency reduction (L4096/B1)</span>
+              </div>
+              <div class="metric">
+                <strong>14.67×</strong
+                ><span>Fastest mask generation relative to baseline (L1024/B1)</span>
+              </div>
+            </div>
+            <span class="detail-label">Benchmarks / Baseline → Optimized</span>
+            <table
+              class="benchmark-table"
+              aria-label="Embedding Gemma 2 attention-mask benchmark results"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Time saved</th>
+                  <th scope="col">Mask speedup</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>L512/B8</td>
+                  <td>22.61%</td>
+                  <td>6.16×</td>
+                </tr>
+                <tr>
+                  <td>L1024/B1</td>
+                  <td>20.76%</td>
+                  <td>14.67×</td>
+                </tr>
+                <tr>
+                  <td>L2048/B2</td>
+                  <td>31.52%</td>
+                  <td>8.16×</td>
+                </tr>
+                <tr>
+                  <td>L4096/B1</td>
+                  <td>38.71%</td>
+                  <td>9.47×</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              At L4096/B1, total time fell from 156.47 to 95.89 ms, while mask generation fell from 67.23
+              to 7.10 ms. Results are for the reported benchmark workloads.
+            </p>
+          </div>
+        </details>
+        <details data-category="AI">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12 9 4h7l5 8-5 8H9zM9 4l7 16m0-16L9 20M4 12h17" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Jev RAG</strong>A small decision model for retrieval and reranking.</span
+            >
+            <span class="stat">72% lower latency</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Developed a retrieval pipeline with reranking that reduced latency by 72% and costs by 70%
+              in the reported evaluation.
+            </p>
+            <div class="detail-metrics">
+              <div class="metric"><strong>−72%</strong><span>Latency</span></div>
+              <div class="metric"><strong>−70%</strong><span>Cost</span></div>
+            </div>
+            <a
+              class="project-link"
+              href="https://github.com/Max-sm-yc/Jev-RAG"
+              target="_blank"
+              rel="noopener noreferrer"
+              >View repository ↗</a
+            >
+          </div>
+        </details>
+        <details data-category="Business">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M2 10l2-7h16l2 7Q20 15 16 10Q12 15 8 10Q4 15 2 10M4 13v8h16v-8M9 21v-6h6v6"
+                /></svg
+            ></span>
+            <span class="description"
+              ><strong>Birdfeeder</strong>A student-run concessions business I co-founded and lead.</span
+            >
+            <span class="stat">$60K lifetime revenue</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Co-Founder &amp; CEO. Led an acquisition that doubled annual revenue and contributed more
+              than $5,000 in grants to student organizations.
+            </p>
+            <div class="detail-metrics">
+              <div class="metric"><strong>$50K</strong><span>Annualized revenue</span></div>
+              <div class="metric"><strong>$5K+</strong><span>Student grants</span></div>
+            </div>
+          </div>
+        </details>
+        <details data-category="Systems">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"
+                /></svg
+            ></span>
+            <span class="description"
+              ><strong>Gated Convolution Kernel</strong>A custom CUDA and CUTLASS kernel benchmarked
+              against torch.compile.</span
+            >
+            <span class="stat">42% faster execution</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Implemented a custom CUDA/CUTLASS gated convolution kernel, achieving 42% faster execution
+              than the torch.compile baseline in the reported benchmark.
+            </p>
+            <a
+              class="project-link"
+              href="https://github.com/Max-sm-yc/ConvolutionGate"
+              target="_blank"
+              rel="noopener noreferrer"
+              >View repository ↗</a
+            >
+          </div>
+        </details>
+        <details data-category="Systems">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 17 8 7l4 7 4-7 6 10M2 21h20" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Bonsai 2</strong>GPU scheduling for ternary model inference in PrismML’s llama.cpp
+              fork.</span
+            >
+            <span class="stat">8% faster decode</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Directed autonomous experiments optimizing Bonsai 2 27B PTQ1 inference. Assigned one output
+              row per work item to reduce register usage. The change was merged upstream.
+            </p>
+            <div class="detail-metrics">
+              <div class="metric"><strong>+8%</strong><span>Decode speed</span></div>
+              <div class="metric"><strong>108 → 76</strong><span>Registers per thread</span></div>
+            </div>
+            <a
+              class="project-link"
+              href="https://github.com/Max-sm-yc/bonsai-llama-cpp-fork"
+              target="_blank"
+              rel="noopener noreferrer"
+              >View repository ↗</a
+            >
+          </div>
+        </details>
+        <details data-category="AI Business">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 0 1 16-6l2 2m0-5v5h-5M21 12A9 9 0 0 1 5 18l-2-2m0 5v-5h5" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Finance Loop</strong>AI-assisted accounting and inventory management for
+              retailers.</span
+            >
+            <span class="stat">Receipt processing</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Finance Loop extracts structured data from receipts, matches it to inventory, and lets a
+              person review changes before updating business records.
+            </p>
+          </div>
+        </details>
+        <details data-category="Business">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Student Endowment</strong>President and head portfolio manager for a student-run
+              fund.</span
+            >
+            <span class="stat">$61K managed</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Managed the school's student endowment, worked on statistical arbitrage, and helped
+              increase assets under management by 50%. The program has been sponsored by Morgan Stanley
+              PWM and Jane Street.
+            </p>
+          </div>
+        </details>
+        <details data-category="AI">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"
+                /></svg
+            ></span>
+            <span class="description"
+              ><strong>Vector Database &amp; Search</strong>An embedding database with cosine similarity
+              search.</span
+            >
+            <span class="stat">C++ retrieval</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Implemented embedding storage and similarity search to understand the retrieval primitives
+              underlying modern AI applications.
+            </p>
+            <a class="project-link" href="https://github.com/Max-sm-yc/embeddingDB">View repository ↗</a>
+          </div>
+        </details>
+        <details data-category="Systems">
+          <summary>
+            <span class="glyph"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 1 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11" /></svg
+            ></span>
+            <span class="description"
+              ><strong>Tensor C++</strong>Tensor operations, matrix multiplication and linear layers from
+              scratch.</span
+            >
+            <span class="stat">C++ numerics</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="detail">
+            <p>
+              Explored low-level numerical computation by implementing basic tensor and neural-network
+              building blocks from scratch.
+            </p>
+            <a class="project-link" href="https://github.com/Max-sm-yc/tensorcpp">View repository ↗</a>
+          </div>
+        </details>
+      </section>
+      <section id="about">
+        <div>
+          <h2>About me</h2>
+          <p>
+            I got into software while running a concessions business. I wanted to know what to stock, so
+            I built demand forecasts and tools to track sales and inventory.
+          </p>
+          <p>
+            These days I’m interested in how AI systems spend their time. I work on everything from which
+            documents a model retrieves to how a GPU schedules the work.
+          </p>
+        </div>
+        <div id="background">
+          <h2>Background</h2>
+          <dl class="facts">
+            <div>
+              <dt>Education</dt>
+              <dd>Cincinnati Country Day School · High School Senior · 4.0 GPA</dd>
+            </div>
+            <div>
+              <dt>Academics</dt>
+              <dd>
+                1570 SAT (800 Math, 770 EBRW) · Linear Algebra, Differential Equations, AP Calculus BC,
+                AP CSA
+              </dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd>Python, C++, Java, CUDA C++</dd>
+            </div>
+            <div>
+              <dt>Tools</dt>
+              <dd>PyTorch, CUTLASS, LangChain, Git, GitHub</dd>
+            </div>
+          </dl>
+          <div class="small-label">Recognition</div>
+          <ul class="recognition">
+            <li>Leaf Course AI Safety Cohort <span>Summer 2026 · ~10% acceptance rate</span></li>
+            <li>Citadel Securities High School Terminal Competition <span>7th of 29 teams</span></li>
+            <li>HiMCM <span>Meritorious designation</span></li>
+            <li>Academic distinction <span>Highest weighted GPA in class for three years</span></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap end">
+      <a href="mailto:max-sm-yc@gmail.com">max-sm-yc@gmail.com ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
 </html>
