@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchline</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="sorties.js"></script>
+<script defer src="radar.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<canvas id="map" tabindex="0" aria-label="Watchline radar. Use arrows and Enter to select or build."></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 60 42" fill="currentColor"><path d="M0 5h20l10 11L40 5h20l-5 6H43L30 26 17 11H5zm8 10h8l14 16 14-16h8L30 40zM25 4l5-4 5 4-5 6z"/></svg>WATCHLINE</div>
+<button id="speed" title="Change game speed"><span id="clock"></span> <b id="pace"></b></button>
+<div class="wallet"><strong id="cash"></strong><span id="rate"></span></div>
+<button id="buy" aria-controls="store" aria-expanded="false">＋ Buy</button>
+</header>
+<aside id="store" hidden>
+<div class="heading"><b id="storeTitle">Purchase</b><button id="close" aria-label="Close shop">×</button></div>
+<div id="shop"></div>
+</aside>
+<div id="toast" role="status" hidden></div>
+<div id="orders" hidden></div>
+<nav>
+<button id="help" aria-label="Game menu and briefing" title="Menu and briefing">☰</button>
+<div id="wing"></div>
+</nav>
+<dialog id="brief">
+<div class="heading"><b>Watchline</b><button id="resume" aria-label="Resume">×</button></div>
+<p id="summary"></p>
+<p>Keep one original site online. Red groups are incoming aircraft (open arrows) or missiles (triangles). Select a blue squadron, then a red group, or reverse the order. Click a callsign or use keys 1–9. Press R to recall and Esc to clear.</p>
+<p>Fighters fly in threes, interceptors in faster pairs. Each aircraft can clear one bogie per trip. A lost exchange removes an aircraft and leaves the bogie in play. Returning flights can divert with spare capacity.</p>
+<p>Repairs cost ₡85 per lost aircraft on landing. A full loss adds ₡90 and starts replacements immediately. Bills can take you below zero. Income pays down the balance.</p>
+<p>Each base houses three squadrons. Select a base or use Buy to order aircraft. Place buildings anywhere on land. Click repeatedly to cycle through overlapping buildings. A bright line and brackets show a defense hit. The bar refills during cooldown. Incoming groups can target completed buildings. Select a damaged building to repair it. Offline bases ground their squadrons until repaired. Airborne flights can finish their orders. Click the clock to change speed.</p>
+<details><summary>Activity</summary><div id="log"></div></details>
+<div class="actions"><button id="audio"></button><button id="restart">Restart</button><button id="back">Resume</button></div>
+</dialog>
+<dialog id="confirm"><form method="dialog"><h2>Restart shift?</h2><p>Your current deployment and score will be cleared.</p><button>Cancel</button> <button value="yes">Restart</button></form></dialog>
+<dialog id="over"><h2>Sector offline</h2><p id="report"></p><button id="retry">New shift</button></dialog>
+</body></html>

@@ -1,0 +1,93 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--green:#87f5ae;--blue:#92dfff;--line:#294536;--dim:#9ab5a7;--gold:#ffce79;--panel:#04100bea}
+body{margin:0;overflow:hidden;background:#010604;color:#e0f1e6;font:14px Consolas,monospace}
+[hidden]{display:none!important}
+canvas{width:100%;height:100dvh;display:block;cursor:crosshair;outline:none}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0001 2px 3px);box-shadow:inset 0 0 70px #0009}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:inherit;font:inherit;padding:9px 12px}
+button:hover,button:focus-visible,button[aria-pressed=true]{border-color:var(--green);color:var(--green);background:#102b1b}
+button:disabled{opacity:.5;cursor:default}
+svg{display:block;width:22px;height:22px;flex:none}
+header,nav,.brand,.heading,#wing,#wing button,#orders,.actions,#shop button{display:flex;align-items:center}
+header,nav{position:fixed;z-index:2;left:22px;right:22px;pointer-events:none;gap:16px}
+header{top:20px;text-shadow:0 1px 4px black}
+nav{bottom:18px;justify-content:space-between}
+nav:after{content:'';flex:0 0 40px}
+header>*,nav>*{pointer-events:auto}
+.brand{font:bold 17px Arial,sans-serif;letter-spacing:3px;gap:9px}
+.brand svg{color:var(--green);width:36px;height:30px}
+#speed{border:0;color:#bbd6c3;background:#020804b3;font-size:13px}
+#pace{color:var(--green);margin-left:5px}
+.wallet{margin-left:auto;text-align:right}
+.wallet strong{font-size:19px;color:var(--gold)}
+.wallet span{display:block;font-size:12px;color:var(--green)}
+#buy{font-weight:bold;color:#001909;background:var(--green);padding:10px 18px;text-transform:uppercase;letter-spacing:1px}
+#buy:hover{background:#b4ffca}
+#help{width:40px;height:40px;padding:0;font-size:21px;color:var(--green);flex:none}
+#wing{overflow:auto;scrollbar-width:thin;gap:6px;scrollbar-color:#326549 transparent}
+#wing button{gap:11px;text-align:left;min-width:120px;justify-content:center;color:var(--blue);border-color:#27433e;flex:none;padding:9px 11px;background:#03100ee8}
+#wing button:hover,#wing button[aria-pressed=true]{background:#09212a;border-color:var(--blue)}
+kbd{font:11px Consolas,monospace;color:#a1b6ad;margin-right:6px}
+small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+#wing small{font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+#wing .Ready small{color:var(--green)}
+#wing .Engaging small,#wing .Outbound small{color:var(--blue)}
+.symbol{width:32px;height:24px;position:relative}
+.symbol i{position:absolute;top:9px;left:0}
+.symbol i:last-child{left:16px}
+.symbol i:first-child:nth-last-child(3){top:0;left:8px}
+.symbol i:first-child:nth-last-child(2){top:5px}
+.symbol i:first-child:nth-last-child(2)+i{top:5px}
+.symbol svg{width:16px;height:16px;fill:currentColor}
+.symbol .spent{opacity:.34}
+.symbol .lost{color:#ff7e67;opacity:.7}
+.Forming .symbol,.Servicing .symbol{opacity:.55}
+#orders,#toast{position:fixed;left:50%;transform:translateX(-50%);padding:9px 12px;background:#020d08f5;z-index:3;border:1px solid var(--line);border-radius:5px;width:max-content;max-width:96vw;text-align:center}
+#orders{bottom:90px;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px}
+#orders button{padding:6px 9px;color:var(--green)}
+#toast{top:70px;color:var(--gold);pointer-events:none;z-index:6}
+aside,dialog{background:#06110dfc;border:1px solid #385749;border-radius:7px;box-shadow:0 14px 50px #000c;z-index:5}
+aside{position:fixed;top:71px;right:20px;width:min(328px,95vw);max-height:calc(100dvh - 90px);overflow:auto;scrollbar-width:thin;padding:0 12px 12px}
+.heading{position:sticky;top:0;padding:12px 6px;justify-content:space-between;background:#06110d;text-transform:uppercase;letter-spacing:1.3px}
+.heading button{font-size:20px;padding:1px 7px}
+#shop button{width:100%;gap:13px;border:0;border-top:1px solid #172c21;border-radius:0;text-align:left;min-height:48px;padding:8px}
+#shop svg{color:var(--green)}
+#shop b{margin-left:auto;color:var(--gold);text-align:right}
+#shop small{font-weight:normal}
+h3{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1.4px;margin:13px 8px 6px}
+dialog{color:#dceae0;width:min(520px,94vw);padding:12px 22px 22px;line-height:1.45}
+dialog::backdrop{background:#000a}
+dialog p{font:14px/1.5 'Segoe UI',sans-serif}
+#summary,summary,#back{color:var(--green)}
+summary{cursor:pointer}
+#log{max-height:140px;overflow:auto;font-size:12px}
+time{margin-right:10px;color:var(--dim)}
+.warn{color:var(--gold)}
+.actions{margin-top:18px;gap:8px;flex-wrap:wrap}
+#back{margin-left:auto}
+@media(max-width:740px),(max-height:540px){
+header,nav{left:8px;right:8px;gap:6px}
+header{top:8px}nav{bottom:8px}nav:after{flex-basis:28px}
+.brand{font-size:0;gap:0;letter-spacing:0}
+.brand svg{width:30px}
+#speed{padding:5px}
+#buy{padding:8px}
+.wallet strong{font-size:15px}
+.wallet span{font-size:10px}
+#wing button{gap:3px;padding:6px 3px;min-width:83px;font-size:12px}
+#wing small{font-size:10px}
+#wing{gap:3px}
+kbd{display:none}
+.symbol{transform:scale(.8)}
+#help{width:28px;height:32px;font-size:16px}
+#orders{bottom:61px;font-size:12px;padding:5px}
+#toast{top:46px;font-size:12px}
+aside{right:2.5vw;top:48px;max-height:calc(100dvh - 58px)}
+}
+@media(min-width:1000px) and (min-height:620px){
+  #orders{bottom:auto;top:15px;max-width:calc(100vw - 640px)}
+}
+@media(max-width:999px) and (min-height:620px){
+  #orders{bottom:auto;top:63px}
+  #toast{top:auto;bottom:82px}
+}
